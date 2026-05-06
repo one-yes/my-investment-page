@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <!-- 微信分享 Open Graph 标签 -->
+  <meta property="og:title" content="专业理财咨询，为您的财富保驾护航">
+  <meta property="og:description" content="10年+专业顾问团队，免费一对一财富规划，立即预约咨询">
+  <meta property="og:image" content="https://placeholder.pics/svg/400x300/E8F4FD/1890FF/封面图">
+  <meta property="og:url" content="">
+
+  <title>财富管理专家 · 免费咨询</title>
+
+  <!-- 微信 JS-SDK -->
+  <script src="https://res.wx.qq.com/open/js/jweixin-1.6.0.js"></script>
+
+  <style>
+    /* ===== CSS Reset & 基础变量 ===== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --primary:      #1890FF;
+      --primary-dark: #096DD9;
+      --gold:         #F5A623;
+      --gold-dark:    #D48806;
+      --bg:           #F0F4FF;
+      --text:         #1a1a2e;
+      --text-sub:     #555;
+      --white:        #FFFFFF;
+      --radius:       12px;
+      --shadow:       0 4px 24px rgba(0,0,0,.10);
+      --transition:   all .3s ease;
+    }
+
+    html { font-size: 16px; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+                   "Helvetica Neue", "Hiragino Sans GB", "Microsoft YaHei",
+                   sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-text-size-adjust: 100%;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    img { max-width: 100%; display: block; }
+    a   { text-decoration: none; color: inherit; }
+
+    /* ===== 顶部 Hero 区域 ===== */
+    .hero {
+      position: relative;
+      background: linear-gradient(135deg, #0d47a1 0%, #1565C0 40%, #1890FF 100%);
+      padding: 48px 20px 90px;
+      text-align: center;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255,255,255,.18);
+      border: 1px solid rgba(255,255,255,.35);
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 12px;
+      color: #fff;
+      letter-spacing: .5px;
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      font-size: clamp(22px, 6vw, 30px);
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.35;
+      margin-bottom: 12px;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: #FFD666;
+    }
+    .hero-sub {
+      font-size: 14px;
+      color: rgba(255,255,255,.82);
+      line-height: 1.7;
+      margin-bottom: 28px;
+    }
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hero-stat {
+      background: rgba(255,255,255,.15);
+      border-radius: 8px;
+      padding: 8px 14px;
+      color: #fff;
+      text-align: center;
+      min-width: 80px;
+    }
+    .hero-stat strong {
+      display: block;
+      font-size: 20px;
+      font-weight: 700;
+      color: #FFD666;
+    }
+    .hero-stat span {
+      font-size: 11px;
+      opacity: .85;
+    }
+    .hero-wave {
+      position: absolute;
+      bottom: -1px; left: 0;
+      width: 100%;
+      line-height: 0;
+    }
+
+    /* ===== 主内容容器 ===== */
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* ===== 卡片通用 ===== */
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px 20px;
+      margin-top: 20px;
+    }
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .section-title::before {
+      content: '';
+      display: inline-block;
+      width: 4px; height: 18px;
+      background: var(--primary);
+      border-radius: 2px;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+    .section-sub {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-bottom: 16px;
+      padding-left: 12px;
+    }
+
+    /* ===== 服务特色 ===== */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .feature-item {
+      background: #F6F9FF;
+      border-radius: 10px;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .feature-icon {
+      font-size: 28px;
+      line-height: 1;
+    }
+    .feature-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .feature-desc {
+      font-size: 12px;
+      color: var(--text-sub);
+      line-height: 1.5;
+    }
+
+    /* ===== 顾问团队 ===== */
+    .advisor-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .advisor-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+      background: #F9FBFF;
+      border-radius: 10px;
+    }
+    .advisor-avatar {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #1890FF, #096DD9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: #fff;
+      overflow: hidden;
+    }
+    .advisor-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      border-radius: 50%;
+      display: block;
+    }
+    .advisor-info .name {
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .advisor-info .title {
+      font-size: 12px;
+      color: var(--primary);
+      margin: 2px 0;
+    }
+    .advisor-info .desc {
+      font-size: 12px;
+      color: var(--text-sub);
+      line-height: 1.5;
+    }
+
+    /* ===== 用户评价 ===== */
+    .testimonial-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .testimonial-item {
+      background: #FFF9F0;
+      border-left: 3px solid var(--gold);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+    }
+    .testimonial-text {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .testimonial-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .testimonial-stars {
+      color: var(--gold);
+      font-size: 12px;
+    }
+    .testimonial-user {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    /* ===== 流程步骤 ===== */
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      position: relative;
+      padding-bottom: 20px;
+    }
+    .step-item:last-child { padding-bottom: 0; }
+    .step-item:last-child .step-line { display: none; }
+    .step-num {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+    }
+    .step-line {
+      position: absolute;
+      left: 15px;
+      top: 32px;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--primary), transparent);
+      opacity: .3;
+    }
+    .step-content {
+      padding-top: 4px;
+    }
+    .step-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .step-desc {
+      font-size: 13px;
+      color: var(--text-sub);
+      line-height: 1.6;
+    }
+
+    /* ===== 底部固定按钮区 ===== */
+    .cta-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 12px 20px;
+      padding-bottom: calc(12px + env(safe-area-inset-bottom));
+      background: rgba(255,255,255,.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 -2px 20px rgba(0,0,0,.10);
+    }
+    .cta-inner {
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .cta-tip {
+      flex: 1;
+    }
+    .cta-tip .tip-line1 {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+    .cta-tip .tip-line2 {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .cta-btn {
+      flex-shrink: 0;
+      background: linear-gradient(135deg, var(--gold) 0%, #FA8C16 100%);
+      color: #fff;
+      border: none;
+      border-radius: 24px;
+      padding: 13px 28px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: .5px;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(245,166,35,.40);
+      transition: var(--transition);
+      -webkit-tap-highlight-color: transparent;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,.2) 0%, transparent 60%);
+    }
+    .cta-btn:active {
+      transform: scale(.97);
+      box-shadow: 0 2px 8px rgba(245,166,35,.30);
+    }
+    .cta-btn.pulse {
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 4px 16px rgba(245,166,35,.40); }
+      50%       { box-shadow: 0 4px 28px rgba(245,166,35,.70); }
+    }
+
+    /* ===== 弹窗 ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0,0,0,.55);
+      display: flex;
+      align-items: flex-end;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s;
+    }
+    .modal-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 20px 20px 0 0;
+      padding: 24px 24px calc(24px + env(safe-area-inset-bottom));
+      transform: translateY(100%);
+      transition: transform .35s cubic-bezier(.32,1.25,.5,1);
+    }
+    .modal-overlay.show .modal-sheet {
+      transform: translateY(0);
+    }
+    .modal-handle {
+      width: 40px; height: 4px;
+      background: #E0E0E0;
+      border-radius: 2px;
+      margin: 0 auto 20px;
+    }
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 6px;
+    }
+    .modal-sub {
+      font-size: 13px;
+      color: var(--text-sub);
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-btn-primary {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .modal-btn-primary:active { opacity: .88; }
+    .modal-btn-secondary {
+      width: 100%;
+      padding: 14px;
+      background: #F5F5F5;
+      color: var(--text);
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: var(--transition);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .modal-btn-secondary:active { background: #EBEBEB; }
+    .modal-notice {
+      font-size: 12px;
+      color: #aaa;
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    /* ===== Toast ===== */
+    .toast {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(.88);
+      z-index: 300;
+      background: rgba(0,0,0,.78);
+      color: #fff;
+      border-radius: 10px;
+      padding: 12px 22px;
+      font-size: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all .25s;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* ===== 页面底部留白（避免被固定按钮遮住） ===== */
+    .page-bottom-spacer { height: 80px; }
+
+    /* ===== 渐入动画 ===== */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity .5s ease, transform .5s ease;
+    }
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+<!-- ========== Hero ========== -->
+<section class="hero">
+  <div class="hero-badge">🔒 正规持牌 · 安全可信</div>
+  <h1>让您的财富<em>持续增长</em><br>专业顾问一对一服务</h1>
+  <p class="hero-sub">
+    深耕理财领域10年，服务5万+家庭<br>
+    免费制定个性化财富规划方案
+  </p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <strong>10+</strong>
+      <span>年从业经验</span>
+    </div>
+    <div class="hero-stat">
+      <strong>5万+</strong>
+      <span>服务家庭</span>
+    </div>
+    <div class="hero-stat">
+      <strong>98%</strong>
+      <span>客户满意度</span>
+    </div>
+  </div>
+  <!-- 波浪底部 -->
+  <div class="hero-wave">
+    <svg viewBox="0 0 375 30" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+      <path d="M0 30 Q93.75 0 187.5 15 Q281.25 30 375 5 L375 30 Z" fill="#F0F4FF"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ========== 主内容 ========== -->
+<div class="container">
+
+  <!-- 服务特色 -->
+  <div class="card fade-in">
+    <div class="section-title">我们的服务</div>
+    <p class="section-sub">专业、安全、贴心的一站式财富管理</p>
+    <div class="feature-grid">
+      <div class="feature-item">
+        <div class="feature-icon">📊</div>
+        <div class="feature-name">资产配置</div>
+        <div class="feature-desc">多元化投资组合，分散风险，稳健增值</div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">🏦</div>
+        <div class="feature-name">养老规划</div>
+        <div class="feature-desc">科学布局退休金，让晚年生活无忧</div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">🛡️</div>
+        <div class="feature-name">风险保障</div>
+        <div class="feature-desc">精选保险方案，全面守护家庭安全</div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">💰</div>
+        <div class="feature-name">税务优化</div>
+        <div class="feature-desc">合法节税策略，让财富保留更多</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 顾问团队 -->
+  <div class="card fade-in">
+    <div class="section-title">资深顾问团队</div>
+    <p class="section-sub">每位顾问均持有专业从业资格证书</p>
+    <div class="advisor-list">
+      <div class="advisor-item">
+        <div class="advisor-avatar"><img src="advisor1.jpg" alt="关泳红顾问"></div>
+        <div class="advisor-info">
+          <div class="name">关泳红 顾问</div>
+          <div class="title">家族财富保护与传承架构师</div>
+          <div class="desc">资沣堂深圳区域服务中心负责人，擅长资本投资、信托策划</div>
+        </div>
+      </div>
+      <div class="advisor-item">
+        <div class="advisor-avatar">👨</div>
+        <div class="advisor-info">
+          <div class="name">曹立波 顾问</div>
+          <div class="title">资深投资顾问 · CFA持证</div>
+          <div class="desc">专注股权及基金配置，服务高净值家庭8年</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 咨询流程 -->
+  <div class="card fade-in">
+    <div class="section-title">咨询流程</div>
+    <p class="section-sub">简单4步，开启您的财富之旅</p>
+    <div class="steps">
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div class="step-line"></div>
+        <div class="step-content">
+          <div class="step-title">在线预约</div>
+          <div class="step-desc">点击"立即咨询"，告知顾问您的基本情况与需求</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div class="step-line"></div>
+        <div class="step-content">
+          <div class="step-title">需求分析</div>
+          <div class="step-desc">顾问详细了解您的财务状况、目标与风险偏好</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div class="step-line"></div>
+        <div class="step-content">
+          <div class="step-title">方案定制</div>
+          <div class="step-desc">48小时内为您量身定制专属财富规划方案</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">4</div>
+        <div class="step-line"></div>
+        <div class="step-content">
+          <div class="step-title">持续跟进</div>
+          <div class="step-desc">定期回访，动态调整方案，全程保驾护航</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 用户评价 -->
+  <div class="card fade-in">
+    <div class="section-title">客户心声</div>
+    <p class="section-sub">5万+家庭的共同选择</p>
+    <div class="testimonial-list">
+      <div class="testimonial-item">
+        <div class="testimonial-text">
+          "退休后一直担心钱不够花，李顾问帮我把积蓄做了合理分配，现在每月稳定有收益，心里踏实多了。"
+        </div>
+        <div class="testimonial-meta">
+          <span class="testimonial-stars">★★★★★</span>
+          <span class="testimonial-user">陈阿姨 · 退休教师 · 上海</span>
+        </div>
+      </div>
+      <div class="testimonial-item">
+        <div class="testimonial-text">
+          "以前不懂理财，把钱放在银行活期。咨询之后才知道原来有这么多安全又收益好的选择，非常感谢！"
+        </div>
+        <div class="testimonial-meta">
+          <span class="testimonial-stars">★★★★★</span>
+          <span class="testimonial-user">刘先生 · 国企职工 · 北京</span>
+        </div>
+      </div>
+      <div class="testimonial-item">
+        <div class="testimonial-text">
+          "顾问非常耐心，给我讲得很仔细，不会乱推销，真心实意地帮我规划，值得信赖。"
+        </div>
+        <div class="testimonial-meta">
+          <span class="testimonial-stars">★★★★★</span>
+          <span class="testimonial-user">赵女士 · 家庭主妇 · 成都</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-bottom-spacer"></div>
+</div>
+
+<!-- ========== 底部固定 CTA ========== -->
+<div class="cta-bar">
+  <div class="cta-inner">
+    <div class="cta-tip">
+      <div class="tip-line1">今日剩余免费名额</div>
+      <div class="tip-line2">🔥 限时免费 · 仅剩 3 个名额</div>
+    </div>
+    <button class="cta-btn pulse" id="ctaBtn" onclick="openConsultModal()">
+      立即咨询
+    </button>
+  </div>
+</div>
+
+<!-- ========== 咨询弹窗 ========== -->
+<div class="modal-overlay" id="consultModal" onclick="closeOnOverlay(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🎉 免费预约咨询</div>
+    <div class="modal-sub">专属顾问将在30分钟内与您联系</div>
+    <div class="modal-actions">
+      <button class="modal-btn-primary" id="wecomBtn" onclick="jumpToWecom()">
+        💬 添加企业微信客服咨询
+      </button>
+      <button class="modal-btn-secondary" onclick="closeConsultModal()">
+        稍后再说
+      </button>
+    </div>
+    <div class="modal-notice">点击后将跳转至企业微信客服，专人实时在线解答</div>
+  </div>
+</div>
+
+<!-- ========== Toast ========== -->
+<div class="toast" id="toast"></div>
+
+
+<script>
+  /* ============================================================
+   * 配置区（上线前替换为真实数据）
+   * ============================================================ */
+  var CONFIG = {
+    // 企业微信客服链接（企业微信管理后台 → 客服 → 获取链接）
+    // 格式：https://work.weixin.qq.com/kfid/kfcXXXXXXXXXX
+    wecomKfUrl: 'https://work.weixin.qq.com/ca/cawcdea800c399deb8',
+
+    // 企业 corpId（企业微信管理后台 → 我的企业 → 企业信息）
+    wecomCorpId: 'YOUR_CORP_ID',
+
+    // 微信公众号 AppID（微信公众平台 → 开发 → 基本配置）
+    wxAppId: 'YOUR_WX_APPID',
+
+    // 分享配置
+    share: {
+      title:  '专业理财顾问，免费一对一咨询',
+      desc:   '10年+经验团队，为您量身定制财富增值方案，名额有限！',
+      link:   window.location.href,
+      imgUrl: 'https://placeholder.pics/svg/120x120/1890FF/FFFFFF/%E5%88%86%E4%BA%AB%E5%9B%BE'
+    }
+  };
+
+  /* ============================================================
+   * 环境检测
+   * ============================================================ */
+  var ua = navigator.userAgent.toLowerCase();
+  var isWeixin    = /micromessenger/.test(ua);
+  var isWecom     = /wxwork/.test(ua);        // 企业微信内置浏览器
+  var isIOS       = /iphone|ipad|ipod/.test(ua);
+
+  /* ============================================================
+   * 企业微信客服跳转
+   * 方案说明：
+   *   1. 企业微信内：直接用 wx.openEnterpriseChat（若已绑定）或直接 location.href
+   *   2. 微信内：window.location.href 跳转客服链接，微信会拦截并唤起企业微信客服
+   *   3. 外部浏览器：引导用户复制链接或扫码
+   * ============================================================ */
+  function jumpToWecom() {
+    var kfUrl = CONFIG.wecomKfUrl;
+
+    // 检查配置是否已填写
+    if (kfUrl.indexOf('YOUR_KFID_HERE') !== -1) {
+      showToast('⚠️ 请先配置企业微信客服链接');
+      return;
+    }
+
+    closeConsultModal();
+
+    if (isWeixin || isWecom) {
+      // 微信 / 企业微信环境：直接跳转客服链接
+      // 微信内核会自动弹出"打开企业微信客服"提示
+      window.location.href = kfUrl;
+    } else {
+      // 外部浏览器：提示用户在微信中打开
+      showToast('请在微信中打开此页面以使用客服功能');
+      // 备用：尝试直接打开（部分 Android 可调起）
+      setTimeout(function() {
+        window.location.href = kfUrl;
+      }, 800);
+    }
+  }
+
+  /* ============================================================
+   * 微信 JS-SDK 配置（分享功能）
+   * 需要后端提供签名接口，此处为前端框架示例
+   * ============================================================ */
+  function initWxJsSdk() {
+    if (!isWeixin && !isWecom) return;
+    if (typeof wx === 'undefined') return;
+
+    // ⚠️ 以下签名参数需从您的后端接口获取，不能硬编码在前端
+    // 示例：fetch('/api/wx-signature?url=' + encodeURIComponent(location.href))
+    //       .then(r => r.json()).then(data => { ... })
+    //
+    // 下面是结构示例，真实场景请替换为 Ajax 调用
+    var signatureData = {
+      appId:     CONFIG.wxAppId,
+      timestamp: 0,         // 从后端获取
+      nonceStr:  '',        // 从后端获取
+      signature: ''         // 从后端获取
+    };
+
+    wx.config({
+      debug:     false,
+      appId:     signatureData.appId,
+      timestamp: signatureData.timestamp,
+      nonceStr:  signatureData.nonceStr,
+      signature: signatureData.signature,
+      jsApiList: [
+        'updateAppMessageShareData',
+        'updateTimelineShareData',
+        'onMenuShareAppMessage',
+        'onMenuShareTimeline'
+      ]
+    });
+
+    wx.ready(function() {
+      var shareData = CONFIG.share;
+
+      // 分享给朋友
+      wx.updateAppMessageShareData({
+        title:  shareData.title,
+        desc:   shareData.desc,
+        link:   shareData.link,
+        imgUrl: shareData.imgUrl
+      });
+
+      // 分享到朋友圈
+      wx.updateTimelineShareData({
+        title:  shareData.title,
+        link:   shareData.link,
+        imgUrl: shareData.imgUrl
+      });
+    });
+
+    wx.error(function(res) {
+      console.warn('[WX-SDK] config error:', res);
+    });
+  }
+
+  /* ============================================================
+   * 弹窗控制
+   * ============================================================ */
+  function openConsultModal() {
+    document.getElementById('consultModal').classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeConsultModal() {
+    document.getElementById('consultModal').classList.remove('show');
+    document.body.style.overflow = '';
+  }
+
+  function closeOnOverlay(event) {
+    if (event.target === document.getElementById('consultModal')) {
+      closeConsultModal();
+    }
+  }
+
+  /* ============================================================
+   * Toast 提示
+   * ============================================================ */
+  function showToast(msg, duration) {
+    duration = duration || 2200;
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(function() { el.classList.remove('show'); }, duration);
+  }
+
+  /* ============================================================
+   * 滚动渐入动画（IntersectionObserver）
+   * ============================================================ */
+  function initScrollAnimation() {
+    var cards = document.querySelectorAll('.fade-in');
+    if ('IntersectionObserver' in window) {
+      var observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+      cards.forEach(function(c) { observer.observe(c); });
+    } else {
+      // 不支持时直接显示
+      cards.forEach(function(c) { c.classList.add('visible'); });
+    }
+  }
+
+  /* ============================================================
+   * 初始化
+   * ============================================================ */
+  window.addEventListener('DOMContentLoaded', function() {
+    initScrollAnimation();
+    initWxJsSdk();
+
+    // 非微信环境提示
+    if (!isWeixin && !isWecom) {
+      setTimeout(function() {
+        showToast('💡 请在微信中打开以获得最佳体验', 3000);
+      }, 1500);
+    }
+  });
+</script>
+
+</body>
+</html>
